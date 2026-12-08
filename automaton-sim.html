@@ -1,0 +1,277 @@
+<meta charset="utf-8">
+<title>Качалка: кинематика фигурки</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: drawing sheet — mechanism canvas left, parameter rail right, three key poses and timing chart below */
+:root{
+  --bg:#f3f2f4; --sheet:#ffffff; --ink:#24212a; --muted:#6c6774; --line:#d9d5de;
+  --accent:#d0202e; --hair:#e8a9bd; --skin:#f6e3e6; --link:#3d5a80; --link2:#7a6a9e; --ground:#9b96a3; --ok:#2e7d4f; --warn:#b26a00; --glove:#2b2830; --dress:#3a3540; --box:#c9c6cd;
+  --f-display:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17151b; --sheet:#201e25; --ink:#ece9f1; --muted:#a39dab; --line:#3a3642;
+  --accent:#ff4d5a; --hair:#d98aa3; --skin:#e9cfd4; --link:#8fb3e0; --link2:#b9a6e6; --ground:#78727f; --ok:#5cc489; --warn:#e0a040; --glove:#0e0d11; --dress:#0f0e12; --box:#4a4652; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17151b; --sheet:#201e25; --ink:#ece9f1; --muted:#a39dab; --line:#3a3642;
+  --accent:#ff4d5a; --hair:#d98aa3; --skin:#e9cfd4; --link:#8fb3e0; --link2:#b9a6e6; --ground:#78727f; --ok:#5cc489; --warn:#e0a040; --glove:#0e0d11; --dress:#0f0e12; --box:#4a4652; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(20px,3vw,28px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);max-width:78ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+canvas{display:block;width:100%}
+#mech{aspect-ratio:1/1;max-width:100%}
+#poses{aspect-ratio:3/1.25;max-width:100%}
+#chart{height:240px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:500 13px var(--f-body);background:var(--ink);color:var(--sheet);border:0;border-radius:4px;padding:7px 12px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lbl{font:500 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rail{display:grid;gap:10px;align-content:start}
+.grp{font:600 12px var(--f-body);color:var(--ink);margin-top:4px;border-top:1px solid var(--line);padding-top:8px}
+.p{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.p label{font-size:13px}
+.p output{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums}
+.p input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px}
+.stats b{font:500 13px var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.notes h3{font-family:var(--f-display);font-weight:500;font-size:15px;margin:0 0 6px}
+.notes p,.notes li{color:var(--muted);margin:0}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:4px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Качалка: кинематика фигурки</h1>
+  <p>Схема по трём ключевым позам. Ноги — два звена с осями стоп за передней стенкой коробки. Оси стоп стоят на подъёмнике, который через шестерни 2:1 ходит вверх-вниз дважды за цикл: в крайних позах таз опускается, в центре поднимается. Кривошип на основной шестерне ведёт таз вбок через паз в его нижней мачте. Корпус остаётся вертикальным. Правая нога через рычаг на бедре и короткую вертикальную тягу наклоняет голову в сторону шага. Каждое плечо длинной тягой привязано к подъёмнику и опускается в обеих крайних позах. Косы висят на коромыслах у щёк, их ведёт вторая кулиса со сдвинутым эксцентриком, поэтому они запаздывают за телом.</p>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <canvas id="mech" width="800" height="800" aria-label="Анимация механизма"></canvas>
+    <div class="bar">
+      <button id="play">Пауза</button>
+      <button class="ghost" id="skin">Скрыть фигурку</button>
+      <span class="lbl" style="margin-left:auto">Фаза</span>
+      <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" style="flex:1;min-width:120px;accent-color:var(--accent)" aria-label="Фаза цикла">
+    </div>
+  </div>
+  <div class="panel rail">
+    <div class="lbl">Размеры, мм</div>
+    <div id="params"></div>
+    <div class="lbl" style="margin-top:6px">Получается</div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="lbl">Три ключевые позы модели, как на твоих разметках</div>
+  <canvas id="poses" width="1200" height="500" aria-label="Три ключевые позы"></canvas>
+</div>
+
+<div class="panel">
+  <div class="lbl">Цикл 1.0 с: модель против гиф-оригинала</div>
+  <canvas id="chart" width="1100" height="240" aria-label="График движения"></canvas>
+  <div class="legend">
+    <span><i style="border-color:var(--link)"></i>таз вбок, мм</span>
+    <span><i style="border-color:var(--accent)"></i>наклон головы, °</span>
+    <span><i style="border-color:var(--ok)"></i>таз вверх-вниз, мм</span>
+    <span><i style="border-color:var(--warn)"></i>плечи вниз, °</span>
+    <span><i style="border-color:var(--link2)"></i>косы, °</span>
+    <span><i style="border-color:var(--muted);border-top-style:dashed"></i>замер по гиф</span>
+  </div>
+</div>
+
+<div class="notes">
+  <div class="panel"><h3>Что взято из твоих поз</h3><ul>
+    <li>Позвоночник от таза до шеи почти вертикален во всех трёх позах.</li>
+    <li>Ноги наклоняются, стопы стоят на месте за коробкой.</li>
+    <li>Таз опускается в крайних позах и поднимается в центре.</li>
+    <li>Голова клонится в сторону, куда уехал таз, примерно на ±13°.</li>
+    <li>В центре плечи горизонтальны (буква Т), в крайних позах оба локтя опущены (буква V).</li></ul></div>
+  <div class="panel"><h3>Как это сделано механически</h3><ul>
+    <li>Ноги с тазом образуют шарнирный четырёхугольник. Его дуга даёт 2–3 мм подскока, остальное добавляет подъёмник стоп на шестерне 2× (как в раскладке оригинала: шестерни ~36 и ~18 зубьев).</li>
+    <li>Палец кривошипа ходит в вертикальном пазу мачты таза: вбок таз идёт строго по синусоиде, вверх-вниз его ведут ноги.</li>
+    <li>Тяга плеча в покое вертикальна. Боковое движение она почти не передаёт, а при отклонении в любую сторону тянет одинаково. Так из одного кривошипа получается движение плеч с двойной частотой.</li></ul></div>
+  <div class="panel"><h3>Голова и косы</h3><p>Голова: у правой ноги на бедре есть рычаг наружу. Когда нога наклоняется, рычаг поднимает или опускает вертикальную тягу, а она поворачивает плечо головы на шее. Подскок на это не влияет, потому что угол ноги зависит только от сдвига таза. Косы: на основном валу стоит второй эксцентрик, повёрнутый на несколько градусов и чуть другого радиуса. Он двигает вторую кольцевую кулису с высокой мачтой, а паз наверху мачты качает планку, связывающую хвосты обеих кос. Размах и запаздывание задаются ползунками, радиус и угол эксцентрика пересчитываются сами.</p></div>
+  <div class="panel"><h3>Локти</h3><p>Предплечье сидит на шарнире в локте и имеет короткий хвост вниз. Хвост связан тягой с точкой корпуса под плечевой осью. Если эта точка стоит ровно под осью плеча, получается параллелограмм и предплечье держит наклон, пока плечо опускается. Сдвиг точки вбок заставляет предплечье дополнительно доворачиваться. На твоих разметках локоть открыт на ~110° в центре и закрыт до ~85° в крайних позах.</p></div>
+</div>
+</div>
+
+<script>
+// gif keyframes (1280px scale), ~0.265 mm/px for a 150 mm figure
+const GIF={t:[0.02,0.06,0.10,0.14,0.19,0.23,0.27,0.31,0.35,0.40,0.44,0.48,0.52,0.56,0.60,0.64,0.69,0.73,0.77,0.81,0.85,0.89,0.94,0.98],
+ dress:[599,599,599,632,632,632,629,629,661,661,661,657,665,665,665,664,664,664,605,605,617,618,618,591],
+ dressY:[547,547,547,541,541,541,531,531,552,552,552,552,549,549,549,530,530,530,522,522,546,546,546,555],
+ tilt:[7.5,7.5,7.4,5.7,5.7,5.9,4.8,4.8,-6.1,-6,-6,-12.6,-16.3,-16.3,-16.7,-13.7,-13.7,-13.8,-12.1,-12.1,-2.8,-3.9,-3.9,5.2]};
+const PX2MM=0.265, PERIOD=1.0;
+const DEF={r:12,rB:4,L:30,d:20,a:8.5,b:8.5,hN:56,hS:52,r1:16,s:15.5,t:8,Lr:78.1,aU:29,e:9,rx:0,bA:18,lag:60,q:8};
+const SPEC=[
+ ["Привод и ноги"],["r","Ход таза (радиус кривошипа)",4,18,0.5],["rB","Подскок (кривошип 2:1)",0,8,0.5],["L","Длина ноги",25,70,1],["d","Оси стоп ниже кромки коробки",5,40,1],["a","Стопы, полуразнос",4,16,0.5],["b","Бёдра, полуразнос",4,16,0.5],
+ ["Голова"],["hN","Таз → шея",35,70,1],["hS","Таз → плечевые оси",35,60,1],["r1","Рычаг тяги головы на бедре",4,20,0.5],
+ ["Косы"],["bA","Размах кос, ±°",0,35,1],["lag","Запаздывание кос, °",0,120,5],["q","Хвост косы вверх",5,14,0.5],
+ ["Руки"],["s","Плечевые оси, полуразнос",3,25,0.5],["aU","Подъём плеча в покое, °",0,45,1],["t","Хвост плеча внутрь",-10,12,0.5],["Lr","Тяга плеча",50,140,0.1],
+ ["Локти"],["e","Хвост предплечья вниз",3,12,0.5],["rx","Сдвиг оси локтевой тяги",-12,12,0.5]];
+let P={...DEF};
+const UA=35, HEADC=36, HEADR=33, OY=30, GEAR=9, BX=30, BY=15, LB=46; // GEAR: pitch radius of the 18z 2x gear (module 1), main 36z is 2*GEAR; both on the centre line
+
+const rot=(v,t)=>[v[0]*Math.cos(t)-v[1]*Math.sin(t),v[0]*Math.sin(t)+v[1]*Math.cos(t)];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],len=v=>Math.hypot(v[0],v[1]),ang=v=>Math.atan2(v[1],v[0]);
+function inter(c1,r1,c2,r2,near){const d=len(sub(c2,c1));if(d>r1+r2||d<Math.abs(r1-r2)||d===0)return null;const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a));const u=[(c2[0]-c1[0])/d,(c2[1]-c1[1])/d];const m=add(c1,[u[0]*a,u[1]*a]);const p1=[m[0]-u[1]*h,m[1]+u[0]*h],p2=[m[0]+u[1]*h,m[1]-u[0]*h];return len(sub(p1,near))<len(sub(p2,near))?p1:p2;}
+function newton1(f,x0){let x=x0;for(let i=0;i<40;i++){const y=f(x);if(y===null)return null;if(Math.abs(y)<1e-10)return x;const h=1e-6,y2=f(x+h);if(y2===null)return null;const dy=(y2-y)/h;if(Math.abs(dy)<1e-12)return null;let st=-y/dy;if(Math.abs(st)>0.2)st=Math.sign(st)*0.2;x+=st;}return Math.abs(f(x))<1e-6?x:null;}
+
+// arm proportions fitted to the drawing: upper arm 35 mm raised aU, forearm 16.5 mm up and 41° inward
+const FORE=16.5, FORE_IN=41*Math.PI/180;
+const fore=sg=>[-sg*FORE*Math.sin(FORE_IN),FORE*Math.cos(FORE_IN)];
+const upper=(p,sg)=>{const a=p.aU*Math.PI/180;return [sg*UA*Math.cos(a),UA*Math.sin(a)];};
+const tailv=(p,sg)=>{const a=p.aU*Math.PI/180;return [-sg*p.t*Math.cos(a),-p.t*Math.sin(a)];};
+// rest length of the elbow rod: torso point R0 -> forearm tail at rest
+function elbowRod(p,sg){const S0=[sg*p.s,0],E0=add(S0,upper(p,sg)),R0=[sg*(p.s+p.rx),-p.e],T0=add(E0,[0,-p.e]);return len(sub(T0,R0));}
+function geom(p){const FL=[-p.a,-p.d],FR=[p.a,-p.d];const hy=Math.sqrt(Math.max(1,p.L*p.L-(p.b-p.a)**2));const HL0=[-p.b,-p.d+hy],HR0=[p.b,-p.d+hy];const M0=[0,-p.d+hy];
+ const O=[0,-p.d-OY];const N0=add(M0,[0,p.hN]);const Sp0=add(add(M0,[p.s,p.hS]),add(tailv(p,1),[p.t,0])),Sm0=add(add(M0,[-p.s,p.hS]),add(tailv(p,-1),[-p.t,0]));
+ return {FL,FR,HL0,HR0,M0,O,B:add(O,[0,-GEAR*3]),N0,eB:null,dB:0,Ap:[Sp0[0]-p.t,Sp0[1]-p.Lr],Am:[Sm0[0]+p.t,Sm0[1]-p.Lr]};}
+function pelvis(p,G,th,dy){const FL=add(G.FL,[0,dy]),FR=add(G.FR,[0,dy]);const HL=add(FL,rot(sub(G.HL0,G.FL),th));const HR=inter(FR,p.L,HL,2*p.b,add(HL,[2*p.b,0]));if(!HR)return null;const psi=ang(sub(HR,HL));const M=[(HL[0]+HR[0])/2,(HL[1]+HR[1])/2];return {HL,HR,psi,M,w:(lx,ly)=>add(M,rot([lx,ly],psi))};}
+function solveAt(p,G,phi,prev){
+ const C=add(G.O,[p.r*Math.sin(phi),p.r*Math.cos(phi)]);
+ // second crank on a 2:1 gear lifts the feet bar: top at centre, bottom at both extremes
+ const dy=p.rB*Math.cos(2*phi);const CB=add(G.B,[p.rB*Math.sin(2*phi),p.rB*Math.cos(2*phi)]);
+ const g=th=>{const pv=pelvis(p,G,th,dy);if(!pv)return null;const u=rot([0,1],pv.psi),cm=sub(C,pv.M);return u[0]*cm[1]-u[1]*cm[0];};
+ const th=newton1(g,prev?prev.th:0);if(th===null)return null;const pv=pelvis(p,G,th,dy);
+ // head: right leg carries an outward lever at the hip; a vertical rod lifts the head arm at the neck
+ const N=pv.w(0,p.hN);const FRn=add(G.FR,[0,dy]);const thR=ang(sub(pv.HR,FRn))-ang(sub(G.HR0,G.FR));
+ const Pt=add(pv.HR,rot([p.r1,0],thR));const rh=p.b+p.r1;
+ const fb=b2=>len(sub(add(N,rot([rh,0],b2)),Pt))-p.hN;const be=newton1(fb,prev?prev.be:0);if(be===null)return null;
+ const Qt=add(N,rot([rh,0],be));const head=add(N,rot([0,HEADC],be));
+ // braids: rockers on the torso by the cheeks, tails tied by a bar; the bar rides a slot on the braid mast
+ const xb=G.eB*Math.sin(phi-G.dB);const Bm=pv.w(-BX,p.hN+BY),Bp=pv.w(BX,p.hN+BY);const bx=(Bm[0]+Bp[0])/2;let gb=0;if(G.eB!==null){const sg2=(bx-xb)/p.q;if(Math.abs(sg2)>=1)return null;gb=Math.asin(sg2);}
+ const arm=(sg,A,pa)=>{const S=pv.w(sg*p.s,p.hS);const tv=tailv(p,sg);const f=ga=>len(sub(add(S,rot(tv,ga)),A))-p.Lr;const ga=newton1(f,pa?pa.ga:0);if(ga===null)return null;
+  const E=add(S,rot(upper(p,sg),ga));
+  // elbow: forearm is a bell-crank pinned at E; its tail is tied to the torso by the elbow rod
+  const R=pv.w(sg*(p.s+p.rx),p.hS-p.e);const rl=elbowRod(p,sg);
+  const fd=de=>len(sub(add(E,rot([0,-p.e],de)),R))-rl;const de=newton1(fd,pa?pa.de:0);if(de===null)return null;
+  const F=add(E,rot(fore(sg),de));const Tl=add(E,rot([0,-p.e],de));
+  const elbow=Math.acos(Math.max(-1,Math.min(1,((S[0]-E[0])*(F[0]-E[0])+(S[1]-E[1])*(F[1]-E[1]))/(len(sub(S,E))*len(sub(F,E))))));
+  return {S,ga,de,E,F,R,Tl,elbow,T:add(S,rot(tv,ga))};};
+ // shoulder rods are anchored on the feet lift, so the bob does not flap the arms
+ const Ap=add(G.Ap,[0,dy]),Am=add(G.Am,[0,dy]);
+ const ar=arm(1,Ap,prev&&prev.ar),al=arm(-1,Am,prev&&prev.al);if(!ar||!al)return null;ar.A=Ap;al.A=Am;
+ return {phi,C,CB,dy,FL:add(G.FL,[0,dy]),FR:add(G.FR,[0,dy]),th,...pv,N,be,head,ar,al,droop:(-ar.ga+al.ga)/2,Pt,Qt,xb,Bm,Bp,bx,gb};}
+function cycle(p){const G=geom(p);
+ // pass 1: body only, to get the real sideways motion of the braid pivots; then size the braid eccentric
+ G.eB=null;let pr=null,xs=0,xc=0;for(let i=0;i<360;i++){const f=i*Math.PI/180;const s=solveAt(p,G,f,pr);if(!s)return null;pr=s;xs+=s.bx*Math.sin(f)/180;xc+=s.bx*Math.cos(f)/180;}
+ const Dq=p.q*Math.sin(p.bA*Math.PI/180),lg=p.lag*Math.PI/180,ec=xs-Dq*Math.cos(lg),es=-(xc+Dq*Math.sin(lg));G.eB=Math.hypot(ec,es);G.dB=Math.atan2(es,ec);
+ const out=[];let prev=null;for(let i=0;i<=360;i++){const s=solveAt(p,G,i*Math.PI/180,prev);if(!s)return null;out.push(s);prev=s;}return {G,c:out};}
+window.solveCycle=p=>cycle(p);window.getP=()=>P;
+
+let CY=null,phase0=0;
+function recompute(){CY=cycle(P);if(!CY)return;let im=0;CY.c.forEach((s,i)=>{if(s.M[0]<CY.c[im].M[0])im=i;});phase0=im;}
+function stats(){if(!CY)return null;const c=CY.c,D=180/Math.PI,mx=f=>Math.max(...c.map(f)),mn=f=>Math.min(...c.map(f)),amp=f=>(mx(f)-mn(f))/2;
+ return {sway:amp(s=>s.M[0]),bob:mx(s=>s.M[1])-mn(s=>s.M[1]),lean:amp(s=>s.psi)*D,head:amp(s=>s.be)*D,leg:amp(s=>s.th)*D,droop:[mn(s=>s.droop)*D,mx(s=>s.droop)*D],armAsym:amp(s=>(s.ar.ga+s.al.ga)/2)*D,braid:amp(s=>s.gb)*D,eB:CY.G.eB,dB:CY.G.dB*D,slotB:mx(s=>s.Bm[1])-mn(s=>s.Bm[1])+3.4,slotM:mx(s=>s.M[1]-s.C[1])-mn(s=>s.M[1]-s.C[1])+3.4,elbow:[mn(s=>s.ar.elbow)*D,mx(s=>s.ar.elbow)*D],fore:[mn(s=>s.ar.de)*D,mx(s=>s.ar.de)*D]};}
+window.stats=stats;
+
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let skin=true;
+function drawFig(ctx,s,G,S,ox,oy,opts){const T=p=>[ox+p[0]*S,oy-p[1]*S];
+ const C={ink:css('--ink'),muted:css('--muted'),line:css('--line'),acc:css('--accent'),lk:css('--link'),lk2:css('--link2'),gr:css('--ground'),hair:css('--hair'),skin:css('--skin'),sheet:css('--sheet'),glove:css('--glove'),dress:css('--dress'),box:css('--box')};
+ ctx.lineCap='round';ctx.lineJoin='round';
+ const seg=(a,b,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...T(a));ctx.lineTo(...T(b));ctx.stroke();};
+ const poly=(pts,col,al)=>{ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(...T(p)):ctx.moveTo(...T(p)));ctx.closePath();ctx.fill();ctx.globalAlpha=1;};
+ const pin=(p,c)=>{const q=T(p);ctx.fillStyle=C.sheet;ctx.strokeStyle=c||C.ink;ctx.lineWidth=Math.max(1.2,S*0.6);ctx.beginPath();ctx.arc(q[0],q[1],Math.max(2.5,S*1.6),0,7);ctx.fill();ctx.stroke();};
+ const W=62,BH=G.O[1]-16;
+ // chair back (behind figure) carries the head screw
+ const cb=[[-34,0],[-34,18],[34,18],[34,0]];poly(cb,C.box,.55);
+ const braidTip=(B,sg)=>add(B,rot([sg*LB*Math.sin(0.2),-LB*Math.cos(0.2)],s.gb));
+ if(opts.skin){
+  // legs (go behind the box front)
+  for(const [H,F] of [[s.HL,s.FL],[s.HR,s.FR]]){seg(H,F,C.skin,6.5*S);}
+  // skirt + torso
+  poly([s.w(-22,-2),s.w(22,-2),s.w(15,22),s.w(13,P.hN+2),s.w(-13,P.hN+2),s.w(-15,22)],C.dress,.88);
+  poly([s.w(-22,-2),s.w(22,-2),s.w(21,3),s.w(-21,3)],C.sheet,.9);
+  // braids hang from the hair ties and trail the body
+  for(const [B,sg] of [[s.Bm,-1],[s.Bp,1]]){const tip=braidTip(B,sg),mid=add(B,rot([sg*LB*0.5*Math.sin(0.2)+sg*3,-LB*0.5],s.gb));ctx.strokeStyle=C.hair;ctx.lineWidth=7*S;ctx.beginPath();ctx.moveTo(...T(B));ctx.quadraticCurveTo(...T(mid),...T(tip));ctx.stroke();}
+  // head
+  const hc=T(s.head);ctx.fillStyle=C.hair;ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(hc[0],hc[1],HEADR*S,0,7);ctx.fill();ctx.globalAlpha=1;
+  for(const ex of[-11,11]){const e=T(add(s.N,rot([ex,HEADC-4],s.be)));ctx.fillStyle=C.acc;ctx.beginPath();ctx.ellipse(e[0],e[1],2.4*S,3.4*S,-s.be,0,7);ctx.fill();}
+  const fl=T(add(s.N,rot([20,HEADC+24],s.be)));ctx.fillStyle=C.glove;ctx.beginPath();ctx.arc(fl[0],fl[1],6*S,0,7);ctx.fill();
+  // arms in front of the head, fists by the cheeks
+  for(const a of [s.al,s.ar]){seg(a.S,a.E,C.skin,7*S);seg(a.E,a.F,C.skin,6*S);const q=T(a.F);ctx.fillStyle=C.glove;ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[0],q[1],6*S,0,7);ctx.fill();ctx.stroke();}
+ }
+ // box front: legs disappear behind it
+ const b0=T([-W,0]),b1=T([W,BH]);ctx.fillStyle=C.box;ctx.globalAlpha=opts.mech?.62:1;ctx.fillRect(b0[0],b0[1],b1[0]-b0[0],b1[1]-b0[1]);ctx.globalAlpha=1;ctx.strokeStyle=C.gr;ctx.lineWidth=1.5;ctx.strokeRect(b0[0],b0[1],b1[0]-b0[0],b1[1]-b0[1]);
+ // red skeleton like the hand markup
+ const rw=Math.max(1.6,S*0.9);
+ seg(s.HL,s.FL,C.acc,rw);seg(s.HR,s.FR,C.acc,rw);seg(s.HL,s.HR,C.acc,rw);seg(s.M,s.N,C.acc,rw);seg(s.N,add(s.N,rot([0,HEADC+28],s.be)),C.acc,rw);
+ for(const a of [s.al,s.ar]){seg(s.N,a.S,C.acc,rw);seg(a.S,a.E,C.acc,rw);seg(a.E,a.F,C.acc,rw);}
+ if(opts.mech){
+  const circ=(c,r,dash)=>{const q=T(c);ctx.strokeStyle=C.gr;ctx.lineWidth=1.2;ctx.setLineDash(dash?[4,4]:[]);ctx.beginPath();ctx.arc(q[0],q[1],r*S,0,7);ctx.stroke();ctx.setLineDash([]);};
+  circ(G.O,2*GEAR,false);circ(G.B,GEAR,false);circ(G.O,P.r,true);
+  // feet lift: symmetric ring frame around the main gear; its bottom bar slot rides the 2x crank pin
+  const ly=s.FL[1],sy=G.B[1]+P.rB+s.dy-P.rB*Math.cos(2*s.phi)+P.rB*Math.cos(2*s.phi);const LW=23;
+  seg([-LW,ly],[LW,ly],C.lk2,5);seg([-LW,ly],[-LW,s.CB[1]],C.lk2,5);seg([LW,ly],[LW,s.CB[1]],C.lk2,5);seg([-LW,s.CB[1]],[LW,s.CB[1]],C.lk2,5);
+  seg(G.B,s.CB,C.ink,4);pin(G.B,C.gr);pin(s.CB);
+  seg(G.O,s.C,C.ink,5);seg(s.M,s.w(0,G.O[1]-s.M[1]-P.r-6),C.lk2,4);
+  // head drive, both sides: outward lever on each hip, vertical rod, T-shaped head arm at the neck
+  const PtL=sub(s.HL,sub(s.Pt,s.HR)),QtL=sub(add(s.N,s.N),s.Qt);
+  for(const [H,Pp,Qq] of [[s.HR,s.Pt,s.Qt],[s.HL,PtL,QtL]]){seg(H,Pp,C.lk,4);seg(Pp,Qq,C.lk,2.5);seg(s.N,Qq,C.acc,4);pin(Pp);pin(Qq);}
+  // braid drive: second ring slider (phase-shifted eccentric) with a tall mast; its top slot carries the braid bar
+  const tl=add(s.Bm,rot([0,P.q],s.gb)),tr=add(s.Bp,rot([0,P.q],s.gb));seg(tl,tr,C.lk2,3);
+  for(const [B,sg] of [[s.Bm,-1],[s.Bp,1]]){seg(braidTip(B,sg),add(B,rot([0,P.q],s.gb)),C.hair,2.5);pin(B);}
+  const by=(tl[1]+tr[1])/2;seg([s.xb,G.O[1]+2*GEAR+6],[s.xb,by+6],C.gr,3);seg([s.xb-14,G.O[1]+2*GEAR+6],[s.xb+14,G.O[1]+2*GEAR+6],C.gr,5);pin([s.xb,by]);
+  seg(s.al.A,s.ar.A,C.lk2,4);
+  for(const a of [s.ar,s.al]){const A=a.A;seg(a.T,A,C.lk,2.5);pin(A);pin(a.T);seg(a.E,a.Tl,C.lk2,2.5);seg(a.R,a.Tl,C.lk2,2.5);pin(a.R);pin(a.Tl);pin(a.E);}
+  [G.O].forEach(p=>pin(p,C.gr));[s.FL,s.FR,s.C,s.HL,s.HR,s.N,s.al.S,s.ar.S].forEach(p=>pin(p));
+  ctx.fillStyle=C.muted;ctx.font='500 13px '+css('--f-body');const lab=(p,t,dx,dy)=>{const q=T(p);ctx.fillText(t,q[0]+dx,q[1]+dy);};
+  lab(G.O,'мотор, шестерня 1×',-150,46);lab(G.B,'шестерня 2×',10,46);lab(s.FL,'подъёмник стоп',-122,6);lab(s.Pt,'тяга головы',10,14);lab([s.xb,(G.O[1]+2*GEAR+6)],'кулиса кос',14,-6);lab(s.C,'паз мачты таза',12,-8);lab(s.ar.A,'тяги плеч (на подъёмнике)',10,4);
+ }}
+
+const mech=document.getElementById('mech'),mx=mech.getContext('2d');
+function draw(i){mx.clearRect(0,0,mech.width,mech.height);if(!CY){mx.fillStyle=css('--accent');mx.font='600 18px '+css('--f-body');mx.fillText('Механизм заклинивает при этих размерах',30,40);return;}
+ drawFig(mx,CY.c[i],CY.G,3.0,mech.width/2,mech.height*0.6,{skin,mech:true});}
+const pc=document.getElementById('poses'),px=pc.getContext('2d');
+function drawPoses(){px.clearRect(0,0,pc.width,pc.height);if(!CY)return;const c=CY.c;let iL=0,iR=0;c.forEach((s,k)=>{if(s.M[0]<c[iL].M[0])iL=k;if(s.M[0]>c[iR].M[0])iR=k;});
+ let iC=0;c.forEach((s,k)=>{if(Math.abs(s.M[0])<Math.abs(c[iC].M[0]))iC=k;});
+ const names=['влево','центр','вправо'];[iL,iC,iR].forEach((k,j)=>{drawFig(px,c[k],CY.G,2.1,pc.width*(j+0.5)/3,pc.height*0.68,{skin:true,mech:false});px.fillStyle=css('--muted');px.font='500 16px '+css('--f-body');px.fillText(names[j],pc.width*(j+0.5)/3-24,pc.height-12);});}
+
+const ch=document.getElementById('chart'),cx=ch.getContext('2d');
+function idxAt(tt){return (phase0+Math.round(360*((tt-0.98+PERIOD)%PERIOD)/PERIOD))%360;}
+function drawChart(cur){const W=ch.width,H=ch.height;cx.clearRect(0,0,W,H);const l=44,r=W-16,t=12,bt=H-26;const X=tt=>l+(r-l)*tt/PERIOD;const Y=v=>(t+bt)/2-v*(bt-t)/2/20;
+ const C={ink:css('--ink'),muted:css('--muted'),line:css('--line'),acc:css('--accent'),lk:css('--link'),ok:css('--ok'),warn:css('--warn')};
+ cx.font='12px '+css('--f-mono');cx.lineWidth=1;cx.strokeStyle=C.line;cx.fillStyle=C.muted;
+ for(const v of[-20,-10,0,10,20]){cx.beginPath();cx.moveTo(l,Y(v));cx.lineTo(r,Y(v));cx.stroke();cx.fillText(String(v),8,Y(v)+4);}
+ for(let k=0;k<=10;k++){const tt=k*0.1;cx.fillText(tt.toFixed(1)+'с',X(tt)-12,H-6);}
+ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ if(CY){const c=CY.c;const my=mean(c.map(s=>s.M[1]));const D=180/Math.PI;const ser=(f,col)=>{cx.strokeStyle=col;cx.lineWidth=2.2;cx.beginPath();for(let k=0;k<=200;k++){const tt=PERIOD*k/200;const v=f(c[idxAt(tt)]);k?cx.lineTo(X(tt),Y(v)):cx.moveTo(X(tt),Y(v));}cx.stroke();};
+  ser(s=>s.M[0],C.lk);ser(s=>s.be*D,C.acc);ser(s=>(s.M[1]-my),C.ok);ser(s=>s.droop*D,C.warn);ser(s=>s.gb*D,css('--link2'));}
+ const vs=(arr,col)=>{cx.strokeStyle=col;cx.lineWidth=1.6;cx.setLineDash([5,4]);cx.beginPath();arr.forEach((v,k)=>k?cx.lineTo(X(GIF.t[k]),Y(v)):cx.moveTo(X(GIF.t[k]),Y(v)));cx.stroke();cx.setLineDash([]);};
+ const md=mean(GIF.dress),mt=mean(GIF.tilt),mdy=mean(GIF.dressY);
+ vs(GIF.dress.map(v=>(v-md)*PX2MM),C.lk);vs(GIF.tilt.map(v=>v-mt),C.acc);vs(GIF.dressY.map(v=>-(v-mdy)*PX2MM),C.ok);
+ cx.strokeStyle=C.ink;cx.lineWidth=1;cx.beginPath();cx.moveTo(X(cur),t);cx.lineTo(X(cur),bt);cx.stroke();}
+
+const pbox=document.getElementById('params');
+SPEC.forEach(sp=>{if(sp.length===1){const g=document.createElement('div');g.className='grp';g.textContent=sp[0];pbox.appendChild(g);return;}
+ const [k,name,mn,mxv,st]=sp;const d=document.createElement('div');d.className='p';d.innerHTML=`<label for="p_${k}">${name}</label><output id="o_${k}">${P[k]}</output><input id="p_${k}" type="range" min="${mn}" max="${mxv}" step="${st}" value="${P[k]}">`;pbox.appendChild(d);
+ d.querySelector('input').addEventListener('input',e=>{P[k]=+e.target.value;document.getElementById('o_'+k).textContent=P[k];refresh();});});
+const reset=document.createElement('button');reset.className='ghost';reset.textContent='Сбросить размеры';reset.style.marginTop='6px';reset.onclick=()=>{P={...DEF};SPEC.forEach(sp=>{if(sp.length>1){document.getElementById('p_'+sp[0]).value=P[sp[0]];document.getElementById('o_'+sp[0]).textContent=P[sp[0]];}});refresh();};pbox.appendChild(reset);
+function renderStats(){const st=document.getElementById('stats');const c=stats();if(!c){st.innerHTML='<span style="color:var(--accent)">Механизм заклинивает</span><b>—</b>';return;}const f=(v,n=1)=>v.toFixed(n);
+ st.innerHTML=`<span>Таз вбок</span><b>±${f(c.sway)} мм</b><span>Таз вверх-вниз</span><b>${f(c.bob)} мм</b><span>Наклон ног</span><b>±${f(c.leg)}°</b><span>Наклон корпуса</span><b>±${f(c.lean)}°</b><span>Наклон головы</span><b>±${f(c.head)}°</b><span>Плечи вниз</span><b>${f(c.droop[0])}…${f(c.droop[1])}°</b><span>Плечи вместе с головой</span><b>±${f(c.armAsym)}°</b><span>Угол локтя</span><b>${f(c.elbow[0],0)}…${f(c.elbow[1],0)}°</b><span>Косы</span><b>±${f(c.braid)}°</b><span>Эксцентрик кос</span><b>${f(c.eB)} мм, ${f(c.dB,0)}°</b><span>Паз мачты таза</span><b>${f(c.slotM)} мм</b><span>Паз в мачте кос</span><b>${f(c.slotB)} мм</b>`;}
+function refresh(){recompute();renderStats();drawPoses();if(!playing)frame(0);}
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,tcur=0,last=performance.now();
+const playBtn=document.getElementById('play'),scrub=document.getElementById('scrub');playBtn.textContent=playing?'Пауза':'Пуск';
+playBtn.onclick=()=>{playing=!playing;playBtn.textContent=playing?'Пауза':'Пуск';last=performance.now();};
+document.getElementById('skin').onclick=e=>{skin=!skin;e.target.textContent=skin?'Скрыть фигурку':'Показать фигурку';if(!playing)frame(0);};
+scrub.oninput=()=>{tcur=+scrub.value*PERIOD;playing=false;playBtn.textContent='Пуск';frame(0);};
+function frame(dt){tcur=(tcur+dt)%PERIOD;scrub.value=tcur/PERIOD;draw(idxAt(tcur));drawChart(tcur);}
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(playing)frame(dt*0.5);requestAnimationFrame(loop);}
+recompute();renderStats();drawPoses();frame(0);requestAnimationFrame(loop);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawPoses();frame(0);});
+</script>
