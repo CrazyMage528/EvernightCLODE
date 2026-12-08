@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Качалка: рисунок на механизме — эталон видео автора</title>
+<style>
+:root{
+  --bg:#f3f2f4; --sheet:#ffffff; --ink:#24212a; --muted:#6c6774; --line:#d9d5de;
+  --accent:#d0202e; --link:#3d5a80; --link2:#7a6a9e; --ground:#9b96a3; --ok:#2e7d4f; --warn:#b26a00;
+  --mech:#fbfbfc; --mechEdge:#8d8896; --stage:#e9eef0; --seat:#ffffff;
+  --f-display:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --f-body:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#17151b; --sheet:#201e25; --ink:#ece9f1; --muted:#a39dab; --line:#3a3642;
+  --accent:#ff4d5a; --link:#8fb3e0; --link2:#b9a6e6; --ground:#78727f; --ok:#5cc489; --warn:#e0a040;
+  --mech:#e9e7ec; --mechEdge:#77717f; --stage:#2a2830; --seat:#f4f3f6; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
+header h1{font:700 clamp(20px,3vw,26px) var(--f-display);margin:0;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--muted);max-width:90ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.stage{display:grid;grid-template-columns:1fr;gap:10px}
+.stage.two{grid-template-columns:1fr 1fr}
+.stage canvas{display:block;width:100%;height:auto;background:var(--stage);border-radius:4px;touch-action:none}
+.cap{font:500 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:500 13px var(--f-body);background:var(--ink);color:var(--sheet);border:0;border-radius:4px;padding:7px 12px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost.on{border-color:var(--accent);color:var(--accent)}
+button.mini{padding:3px 8px;font-size:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lbl{font:500 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rail{display:grid;gap:12px;align-content:start}
+.sec{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.sec:first-child{border-top:0;padding-top:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px}
+.row{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center;font-size:13px}
+.row input[type=range]{width:100%;accent-color:var(--accent)}
+.row input[type=number]{width:62px;font:12px var(--f-mono);padding:2px 4px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font:13px var(--f-body);padding:4px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink);width:100%}
+#parts{display:grid;gap:2px;max-height:300px;overflow:auto}
+.part{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;padding:3px 6px;border-radius:4px;cursor:pointer;font-size:13px}
+.part:hover{background:var(--bg)}
+.part.sel{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.part small{color:var(--muted);font-size:11px}
+.part input{margin:0}
+.info{font:12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+th{font:500 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.notes h3{font:600 15px var(--f-display);margin:0 0 6px}
+.notes p,.notes li{color:var(--muted);margin:0}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:4px}
+kbd{font:11px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Качалка: рисунок на механизме — эталон: видео автора</h1>
+  <p>То же, что <code>рисунок_на_механизме.html</code>, но для сравнения взята живая фигурка Melonshu (ролик, 10.77–11.75 с, один цикл 0.976 с), а не гифка. Зум и движение камеры убраны по белой сидушке. Размеры механизма можно менять прямо здесь: по умолчанию стоят подобранные под видео.</p>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <div class="stage" id="stage">
+      <div><p class="cap">Модель</p><canvas id="cv" width="760" height="960" aria-label="Фигурка на механизме"></canvas></div>
+      <div id="refBox" hidden><p class="cap">Фигурка автора в той же фазе</p><canvas id="cvRef" width="760" height="960" aria-label="Кадр видео автора"></canvas></div>
+    </div>
+    <div class="bar">
+      <button id="play">Пауза</button>
+      <button class="ghost mini" data-pose="left">Поза влево</button>
+      <button class="ghost mini" data-pose="art">Поза рисунка</button>
+      <button class="ghost mini" data-pose="right">Поза вправо</button>
+      <span class="lbl" style="margin-left:auto">Фаза</span>
+      <input id="scrub" type="range" min="0" max="359" step="1" value="0" style="flex:1;min-width:140px;accent-color:var(--accent)" aria-label="Фаза цикла">
+      <span class="info" id="phaseInfo"></span>
+    </div>
+    <div class="bar">
+      <span class="lbl">Скорость</span>
+      <input id="speed" type="range" min="0.1" max="1.5" step="0.05" value="1" style="width:140px;accent-color:var(--accent)" aria-label="Скорость">
+      <span class="info" id="speedInfo">1.00×</span>
+      <span class="legend" style="margin-left:auto">
+        <span><i style="background:var(--mech);border:1px solid var(--mechEdge)"></i>механизм</span>
+        <span><i style="background:var(--accent);opacity:.6"></i>механизм торчит из-за рисунка</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="panel rail">
+    <div class="sec">
+      <div class="lbl">Показать</div>
+      <label class="chk"><input type="checkbox" id="oArt" checked>Рисунок</label>
+      <label class="chk"><input type="checkbox" id="oMech" checked>Механизм за рисунком</label>
+      <label class="chk"><input type="checkbox" id="oStick">Подсветить, где механизм торчит</label>
+      <label class="chk"><input type="checkbox" id="oSkel">Скелет и оси поверх</label>
+      <label class="chk"><input type="checkbox" id="oSeat" checked>Передняя стенка («сиденье»)</label>
+      <label class="chk"><input type="checkbox" id="oSide">Фигурка автора рядом</label>
+      <div class="row"><span>Автор поверх</span><input type="range" id="oRef" min="0" max="1" step="0.05" value="0" aria-label="Прозрачность оригинала"><span class="info" id="oRefInfo">0%</span></div>
+    </div>
+    <div class="sec">
+      <div class="lbl">Размеры механизма, мм</div>
+      <div class="row"><span>Ход таза r</span><input type="range" id="kr" min="4" max="16" step="0.5" aria-label="Ход таза"><span class="info" id="kr_o"></span></div>
+      <div class="row"><span>Подскок rB</span><input type="range" id="krB" min="0" max="6" step="0.25" aria-label="Подскок"><span class="info" id="krB_o"></span></div>
+      <div class="row"><span>Рычаг головы r1</span><input type="range" id="kr1" min="6" max="24" step="0.5" aria-label="Рычаг головы"><span class="info" id="kr1_o"></span></div>
+      <div class="row"><span>Размах кос, °</span><input type="range" id="kbA" min="0" max="35" step="1" aria-label="Размах кос"><span class="info" id="kbA_o"></span></div>
+      <div class="row"><span>Запазд. кос, °</span><input type="range" id="klag" min="0" max="120" step="5" aria-label="Запаздывание кос"><span class="info" id="klag_o"></span></div>
+      <div class="bar" style="margin-top:0"><button class="ghost mini" id="pAuthor">Как у автора (по видео)</button><button class="ghost mini" id="pOurs">Наша версия 2</button></div>
+      <table style="font-size:12px"><thead><tr><th></th><th>Модель</th><th>Видео</th></tr></thead><tbody id="cmp"></tbody></table>
+    </div>
+    <div class="sec">
+      <div class="lbl">Части рисунка (сверху — ближе к зрителю)</div>
+      <div id="parts"></div>
+    </div>
+    <div class="sec" id="selBox">
+      <div class="lbl" id="selTitle">Выбери часть на рисунке или в списке</div>
+      <div id="selCtl" hidden style="display:grid;gap:6px">
+        <div class="row"><span>Крепится к</span><select id="sParent" style="grid-column:2/4"></select></div>
+        <div class="row"><span>Сдвиг X, мм</span><input type="range" id="rX" min="-80" max="80" step="0.1"><input type="number" id="nX" step="0.5"></div>
+        <div class="row"><span>Сдвиг Z, мм</span><input type="range" id="rY" min="-80" max="80" step="0.1"><input type="number" id="nY" step="0.5"></div>
+        <div class="row"><span>Поворот, °</span><input type="range" id="rA" min="-180" max="180" step="0.5"><input type="number" id="nA" step="1"></div>
+        <div class="row"><span>Ширина, мм</span><input type="range" id="rW" min="5" max="140" step="0.5"><input type="number" id="nW" step="0.5"></div>
+        <div class="row"><span>Высота, мм</span><input type="range" id="rH" min="5" max="140" step="0.5"><input type="number" id="nH" step="0.5"></div>
+        <label class="chk"><input type="checkbox" id="sLock" checked>Сохранять пропорции</label>
+        <label class="chk"><input type="checkbox" id="sFlip">Отразить зеркально</label>
+        <div class="bar" style="margin-top:2px">
+          <button class="ghost mini" id="zUp">Ближе</button>
+          <button class="ghost mini" id="zDn">Дальше</button>
+          <button class="ghost mini" id="sReset">Вернуть исходное</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lbl">Сохранение</div>
+      <div class="bar" style="margin-top:0">
+        <button class="ghost mini" id="bSave">Скачать подгонку (JSON)</button>
+        <button class="ghost mini" id="bLoad">Загрузить</button>
+        <button class="ghost mini" id="bReset">Сбросить всё</button>
+      </div>
+      <input type="file" id="fLoad" accept=".json,application/json" hidden>
+      <div class="info" id="saveInfo">Подгонка запоминается в этом браузере сама.</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="lbl" style="margin-bottom:6px">Панели для печати: размеры и крепление</div>
+  <table><thead><tr><th>Часть</th><th>Крепится к</th><th>Ширина × высота, мм</th><th>Поворот на детали</th></tr></thead><tbody id="tbl"></tbody></table>
+</div>
+
+<div class="panel notes">
+  <div><h3>Как подгонять</h3><ul>
+    <li>Нажми «Поза рисунка»: это фаза, в которой нарисован кадр из папки <code>арт</code>. Включи «Оригинал поверх» на 40–60% и двигай части, пока они не лягут на рисунок.</li>
+    <li>Щёлкни по части, чтобы её выбрать, и тащи мышкой. Колесо мыши над выбранной частью меняет размер, <kbd>Shift</kbd>+колесо поворачивает.</li>
+    <li>С клавиатуры: стрелки сдвигают на 0.5 мм (с <kbd>Shift</kbd> на 2 мм), <kbd>[</kbd> <kbd>]</kbd> поворачивают, <kbd>+</kbd> <kbd>−</kbd> меняют размер.</li>
+    <li>После подгонки запусти движение и включи «Подсветить, где механизм торчит»: красным будет видно, какие детали каркаса не закрыты рисунком.</li></ul></div>
+  <div><h3>Что к чему крепится</h3><p>Голова — на пластину головы (поворот вокруг шеи). Платье, воротник, накладка и белая пола — на корпус (едет вбок и подпрыгивает, не наклоняется). Ноги — на звенья ног. Плечи — на плечевые рычаги, кулаки с рукавами — на предплечья. Косы — на коромысла у висков. Привязку любой части можно сменить в списке «Крепится к».</p></div>
+  <div><h3>Что видно по видео автора</h3><ul>
+    <li>Цикл 0.976 с (около 61 об/мин на валу).</li>
+    <li>Корпус ходит вбок примерно на ±8 мм и подпрыгивает примерно на 8 мм с двойной частотой. В нашей версии 2 было ±12 и 10.5 мм.</li>
+    <li>Голова качается на ±10.5° (у нас ±15°) и <b>запаздывает</b> за корпусом примерно на 50° цикла. В нашей схеме голову ведут ноги, поэтому она идёт строго в фазе. Запаздывание видно, если включить «Автор поверх».</li>
+    <li>Корпус почти не поворачивается (до ±3°), кулаки едут вместе с корпусом (±1–3 мм).</li>
+    <li>Мм пересчитаны по размеру головы (0.16 мм на пиксель стабилизированного кадра), это оценка с точностью примерно 10%.</li></ul></div>
+  <div><h3>Откуда исходные положения</h3><p>Шаблоны из папки <code>арт</code> расставлены по кадру гифки t = 0.25 с (тот же кадр, что <code>кадр_гиф_t027</code>): масштаб 0.1225 мм на пиксель, воротник = ось шеи (0, 70 мм). Пропорции шаблонов неточные, поэтому их и надо дотягивать здесь. Кнопка «Скачать подгонку» сохраняет итог в JSON: по нему потом можно сделать печатные панели во Fusion.</p></div>
+</div>
+</div>
+
+<script>
+// ---------- kinematics (same as automaton-sim.html, default sizes) ----------
+__KIN__
+// ---------- assets ----------
+const TPL=__TEMPLATES__;
+const VID=__VID__;
+const FIT=__FIT__;
+const NAMES=__NAMES__;
+
+const MMPX=0.1225, ART_CX=529, ART_CY=562, ART_T=0.25, REF_X=-21, REF_W=1150, REF_H=1167; // reference frames: crop of the gif, in art-frame pixels
+const D2R=Math.PI/180;
+const LINKS=[["fixed","Коробка (неподвижно)"],["torso","Корпус"],["head","Голова (пластина)"],["legL","Нога слева"],["legR","Нога справа"],["upperL","Плечо слева"],["upperR","Плечо справа"],["foreL","Предплечье слева"],["foreR","Предплечье справа"],["braidL","Коса слева (коромысло)"],["braidR","Коса справа (коромысло)"]];
+const LINKNAME=Object.fromEntries(LINKS);
+function linkFrame(s,id){switch(id){
+ case "torso":return [s.M,s.psi];case "head":return [s.N,s.be];
+ case "legL":return [s.HL,s.th];case "legR":return [s.HR,s.th];
+ case "upperL":return [s.al.S,s.al.ga];case "upperR":return [s.ar.S,s.ar.ga];
+ case "foreL":return [s.al.E,s.al.de];case "foreR":return [s.ar.E,s.ar.de];
+ case "braidL":return [s.Bm,s.gb];case "braidR":return [s.Bp,s.gb];
+ default:return [[0,0],0];}}
+
+// ---------- solve the cycle once ----------
+const P_OURS={...P};const P_AUTHOR={...P,r:8,rB:3.5,r1:18.5};
+let CY=cycle(P);let G=CY.G;
+const phiOfT=t=>((270+360*((t-0.98+2)%1))%360+360)%360;  // same timing as the chart in automaton-sim.html
+const tOfPhi=phi=>((phi-270)/360+0.98+2)%1;
+const PHI_ART=Math.round(phiOfT(ART_T))%360;
+let iL=0,iR=0;function extremes(){iL=0;iR=0;CY.c.forEach((s,k)=>{if(k<360){if(s.M[0]<CY.c[iL].M[0])iL=k;if(s.M[0]>CY.c[iR].M[0])iR=k;}});}extremes();
+const stateAt=phi=>{const f=((phi%360)+360)%360,i=Math.floor(f),u=f-i;return u<0.5?CY.c[i]:CY.c[i+1];};
+
+// ---------- images ----------
+const IMG={},ALPHA={};
+let loaded=0;const need=Object.keys(TPL).length;
+for(const [k,src] of Object.entries(TPL)){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);ALPHA[k]={w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data};if(++loaded===need)start();};im.src=src;IMG[k]=im;}
+const GIM=VID.img.map(src=>{const im=new Image();im.src=src;return im;});
+// video reference: stabilised canvas 1020x972 px (stored at half size), 0.16 mm/px, seat centre x=510 px = mechanism centre, collar height y=500 px = mean neck height
+const VK=0.16,VCX=510,VCY=500,VZ0=64.78,VW=1020,VH=972,VPER=0.976;
+
+// ---------- parts: initial placement from the fit on the art frame ----------
+function initialParts(){const s0=stateAt(PHI_ART);const out=[];
+ for(const [id,f] of Object.entries(FIT)){const src=f.src||id;let [o,a0]=linkFrame(s0,f.parent);if(f.a0!==undefined)a0=f.a0*D2R; // drawn tilt of the head in the art frame
+  const wx=(f.x-ART_CX)*MMPX,wz=70-(f.y-ART_CY)*MMPX;const rel=rot([wx-o[0],wz-o[1]],-a0);
+  out.push({id,name:NAMES[id]||id,src,parent:f.parent,x:rel[0],y:rel[1],a:f.a-a0/D2R,sx:f.sx*MMPX,sy:f.sy*MMPX,flip:!!f.flip,z:f.z,vis:true});}
+ out.sort((a,b)=>a.z-b.z);out.forEach((p,i)=>p.z=i);return out;}
+const KEY='kachalka-puppet-v1';
+let PARTS=null,INIT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(PARTS));}catch(e){}}
+function loadSaved(){try{const t=localStorage.getItem(KEY);if(t){const a=JSON.parse(t);if(Array.isArray(a)&&a.length)return a;}}catch(e){}return null;}
+
+// ---------- view ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cvR=document.getElementById('cvRef'),ctxR=cvR.getContext('2d');
+const SC=5,VX=380,VY=730;               // 5 px per mm; z=0 (box edge) at y=730
+const T=p=>[VX+p[0]*SC,VY-p[1]*SC];
+const INV=(X,Y)=>[(X-VX)/SC,(VY-Y)/SC];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SEAT_TOP=-10,BOX_W=62;
+const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;const ox=off.getContext('2d');
+const off2=document.createElement('canvas');off2.width=cv.width;off2.height=cv.height;const ox2=off2.getContext('2d');
+
+function partWorld(p,s){const [o,a0]=linkFrame(s,p.parent);const c=add(o,rot([p.x,p.y],a0));return {c,a:p.a*D2R+a0};}
+function drawPart(g,p,s,alphaOnly){const im=IMG[p.src];if(!im)return;const w=partWorld(p,s);const q=T(w.c);
+ g.save();g.translate(q[0],q[1]);g.rotate(-w.a);g.scale((p.flip?-1:1)*p.sx*SC,p.sy*SC);g.drawImage(im,-im.width/2,-im.height/2);g.restore();}
+function hit(p,s,X,Y){const A=ALPHA[p.src];if(!A)return false;const w=partWorld(p,s);const m=INV(X,Y);const d=rot(sub(m,w.c),-w.a);
+ let u=d[0]/p.sx,v=-d[1]/p.sy;if(p.flip)u=-u;const px=Math.round(u+A.w/2),py=Math.round(v+A.h/2);if(px<0||py<0||px>=A.w||py>=A.h)return false;return A.d[(py*A.w+px)*4+3]>100;}
+
+// mechanism as flat white parts (bars ~7 mm wide, screws as dots)
+function mechShapes(s){const L=[];const bar=(a,b,w)=>L.push(['bar',a,b,w||7]);const disc=(c,r)=>L.push(['disc',c,r]);
+ // braid mast (behind the back wall, its top rises behind the figure)
+ const tl=add(s.Bm,rot([0,P.q],s.gb)),tr=add(s.Bp,rot([0,P.q],s.gb));const by=(tl[1]+tr[1])/2;
+ bar([s.xb,G.O[1]+2*GEAR+6],[s.xb,by+5],8);
+ // back wall with the tall "chair back"
+ L.push(['rect',[-BOX_W,G.O[1]-22],[BOX_W,0]]);L.push(['rect',[-20,0],[20,44]]);
+ // gears and lift
+ disc(G.O,2*GEAR+1);disc(G.B,GEAR+1);
+ const ly=s.FL[1];bar([-23,ly],[23,ly],8);bar([-23,ly],[-23,s.CB[1]],8);bar([23,ly],[23,s.CB[1]],8);bar([-23,s.CB[1]],[23,s.CB[1]],8);
+ // torso: mast, pelvis, spine, shoulder posts
+ bar(s.M,s.w(0,G.O[1]-s.M[1]-P.r-6),8);bar(s.HL,s.HR,9);bar(s.M,s.N,8);bar(s.al.S,s.ar.S,8);bar(s.w(-BX,P.hN+BY),s.w(BX,P.hN+BY),7);bar(s.w(-BX,P.hN+BY),s.al.S,7);bar(s.w(BX,P.hN+BY),s.ar.S,7);
+ // legs with head levers, head rods, head plate
+ bar(s.HL,s.FL,8);bar(s.HR,s.FR,8);
+ const PtL=sub(s.HL,sub(s.Pt,s.HR)),QtL=sub(add(s.N,s.N),s.Qt);
+ for(const [H,Pp,Qq] of [[s.HR,s.Pt,s.Qt],[s.HL,PtL,QtL]]){bar(H,Pp,7);bar(Pp,Qq,6);bar(s.N,Qq,8);}
+ bar(s.N,s.head,9);disc(add(s.N,rot([0,HEADC+4],s.be)),9);
+ // shoulder rods (down to the feet axes), arms, elbow rods
+ for(const a of [s.al,s.ar]){bar(a.T,a.A,6);bar(a.T,a.S,7);bar(a.S,a.E,8);bar(a.E,a.F,8);bar(a.E,a.Tl,6);bar(a.R,a.Tl,6);}
+ // braid rockers and bar
+ for(const [B,sg] of [[s.Bm,-1],[s.Bp,1]]){const tip=add(B,rot([sg*LB*Math.sin(0.2),-LB*Math.cos(0.2)],s.gb));bar(add(B,rot([0,P.q],s.gb)),tip,7);}
+ bar(tl,tr,6);
+ return L;}
+function screws(s){const pts=[G.O,G.B,s.C,s.CB,s.FL,s.FR,s.HL,s.HR,s.N,s.Pt,s.Qt,s.Bm,s.Bp,add(s.Bm,rot([0,P.q],s.gb)),add(s.Bp,rot([0,P.q],s.gb))];
+ for(const a of [s.al,s.ar])pts.push(a.S,a.E,a.T,a.R,a.Tl);
+ const PtL=sub(s.HL,sub(s.Pt,s.HR)),QtL=sub(add(s.N,s.N),s.Qt);pts.push(PtL,QtL);return pts;}
+function drawMech(g,s,fill,edge,withEdge,noStatic){g.save();g.lineCap='round';g.lineJoin='round';
+ const sh=mechShapes(s).filter(e=>!(noStatic&&e[0]==='rect'));
+ const pass=(w,col)=>{for(const e of sh){if(e[0]==='bar'){g.strokeStyle=col;g.lineWidth=(e[3]+w)*SC;g.beginPath();g.moveTo(...T(e[1]));g.lineTo(...T(e[2]));g.stroke();}
+  else if(e[0]==='disc'){const q=T(e[1]);g.fillStyle=col;g.beginPath();g.arc(q[0],q[1],(e[2]+w/2)*SC,0,7);g.fill();}
+  else if(e[0]==='rect'){const a=T(e[1]),b=T(e[2]);g.fillStyle=col;const p=w/2*SC;g.fillRect(a[0]-p,b[1]-p,b[0]-a[0]+2*p,a[1]-b[1]+2*p);}}};
+ if(withEdge)pass(0.7,edge);pass(0,fill);
+ if(withEdge){g.fillStyle=edge;for(const p of screws(s)){const q=T(p);g.beginPath();g.arc(q[0],q[1],1.3*SC,0,7);g.fill();}}
+ g.restore();}
+function drawSeat(g){const a=T([-BOX_W,SEAT_TOP]),b=T([BOX_W,-95]);const r=6*SC;g.save();g.fillStyle=css('--seat');g.strokeStyle=css('--mechEdge');g.lineWidth=1.5;
+ g.beginPath();g.moveTo(a[0],b[1]);g.lineTo(a[0],a[1]+r);g.quadraticCurveTo(a[0],a[1],a[0]+r,a[1]);g.lineTo(b[0]-r,a[1]);g.quadraticCurveTo(b[0],a[1],b[0],a[1]+r);g.lineTo(b[0],b[1]);g.closePath();g.fill();g.stroke();g.restore();}
+function drawSkel(g,s){g.save();g.lineCap='round';const acc=css('--accent'),lk=css('--link');
+ const seg=(a,b,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...T(a));g.lineTo(...T(b));g.stroke();};
+ seg(s.HL,s.FL,acc,2);seg(s.HR,s.FR,acc,2);seg(s.HL,s.HR,acc,2);seg(s.M,s.N,acc,2);seg(s.N,s.head,acc,2);
+ for(const a of [s.al,s.ar]){seg(s.N,a.S,acc,2);seg(a.S,a.E,acc,2);seg(a.E,a.F,acc,2);}
+ for(const [B,sg] of [[s.Bm,-1],[s.Bp,1]])seg(B,add(B,rot([sg*LB*Math.sin(0.2),-LB*Math.cos(0.2)],s.gb)),lk,2);
+ g.fillStyle=css('--sheet');g.strokeStyle=acc;g.lineWidth=1.5;for(const p of screws(s)){const q=T(p);g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill();g.stroke();}
+ g.restore();}
+function vidIndex(phi){let k=0,b=1e9;VID.phi.forEach((p,i)=>{const d=Math.abs(((phi-p+540)%360)-180);if(d<b){b=d;k=i;}});return k;}
+function drawRef(g,phi,alpha){const k=vidIndex(phi);const im=GIM[k];if(!im||!im.complete)return k;
+ const x0=VX-VCX*VK*SC,y0=VY-(VZ0+VCY*VK)*SC;g.save();g.globalAlpha=alpha;g.drawImage(im,x0,y0,VW*VK*SC,VH*VK*SC);g.restore();return k;}
+function drawSelection(g,p,s){const A=ALPHA[p.src];if(!A)return;const w=partWorld(p,s);const q=T(w.c);
+ g.save();g.translate(q[0],q[1]);g.rotate(-w.a);g.strokeStyle=css('--accent');g.setLineDash([6,4]);g.lineWidth=1.5;
+ const hw=A.w*p.sx*SC/2,hh=A.h*p.sy*SC/2;g.strokeRect(-hw,-hh,2*hw,2*hh);g.restore();
+ // highlight the link it is attached to
+ const [o]=linkFrame(s,p.parent);const oq=T(o);g.save();g.strokeStyle=css('--accent');g.lineWidth=2;g.setLineDash([]);g.beginPath();g.arc(oq[0],oq[1],7,0,7);g.stroke();
+ g.beginPath();g.moveTo(oq[0],oq[1]);g.lineTo(q[0],q[1]);g.setLineDash([3,3]);g.stroke();g.restore();}
+
+const O={art:true,mech:true,stick:false,skel:false,seat:true,side:false,ref:0};
+let phi=PHI_ART,playing=false,speed=1,sel=null,last=performance.now();
+function render(){const s=stateAt(phi);ctx.clearRect(0,0,cv.width,cv.height);
+ if(O.mech)drawMech(ctx,s,css('--mech'),css('--mechEdge'),true);
+ const order=[...PARTS].sort((a,b)=>a.z-b.z);
+ if(O.art)for(const p of order)if(p.vis)drawPart(ctx,p,s);
+ if(O.seat)drawSeat(ctx);
+ if(O.stick){ox.clearRect(0,0,off.width,off.height);drawMech(ox,s,'#000','#000',false,true);
+  ox.globalCompositeOperation='destination-out';
+  // the back wall and gears hide behind the seat/box anyway: cut everything below the seat top and the static wall
+  ox.fillRect(0,T([0,SEAT_TOP])[1],off.width,off.height);
+  if(O.art)for(const p of order)if(p.vis)drawPart(ox,p,s);
+  ox.globalCompositeOperation='source-in';ox.fillStyle=css('--accent');ox.fillRect(0,0,off.width,off.height);ox.globalCompositeOperation='source-over';
+  ctx.save();ctx.globalAlpha=.65;ctx.drawImage(off,0,0);ctx.restore();}
+ if(O.ref>0)drawRef(ctx,phi,O.ref);
+ if(O.skel)drawSkel(ctx,s);
+ if(sel)drawSelection(ctx,sel,s);
+ if(O.side){ctxR.clearRect(0,0,cvR.width,cvR.height);drawRef(ctxR,phi,1);}
+ const vt=VID.t[vidIndex(phi)];document.getElementById('phaseInfo').textContent=`φ ${String(Math.round(phi)%360).padStart(3,' ')}° · видео ${vt.toFixed(2)} с`;
+ document.getElementById('scrub').value=Math.round(phi)%360;}
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){phi=(phi+360*dt*speed/VPER)%360;}render();requestAnimationFrame(loop);}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function setPlaying(v){playing=v;$('play').textContent=v?'Пауза':'Пуск';}
+$('play').onclick=()=>setPlaying(!playing);
+document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{setPlaying(false);const w=b.dataset.pose;phi=w==='art'?PHI_ART:w==='left'?iL:iR;});
+$('scrub').oninput=e=>{setPlaying(false);phi=+e.target.value;};
+$('speed').oninput=e=>{speed=+e.target.value;$('speedInfo').textContent=speed.toFixed(2)+'×';};
+const bindChk=(id,key,after)=>{$(id).onchange=e=>{O[key]=e.target.checked;after&&after();};};
+bindChk('oArt','art');bindChk('oMech','mech');bindChk('oStick','stick');bindChk('oSkel','skel');bindChk('oSeat','seat');
+bindChk('oSide','side',()=>{$('refBox').hidden=!O.side;$('stage').classList.toggle('two',O.side);});
+$('oRef').oninput=e=>{O.ref=+e.target.value;$('oRefInfo').textContent=Math.round(O.ref*100)+'%';};
+
+const sParent=$('sParent');LINKS.forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;sParent.appendChild(o);});
+function listParts(){const box=$('parts');box.innerHTML='';[...PARTS].sort((a,b)=>b.z-a.z).forEach(p=>{const d=document.createElement('div');d.className='part'+(p===sel?' sel':'');
+ d.innerHTML=`<input type="checkbox" ${p.vis?'checked':''} aria-label="Показать"><span>${p.name}</span><small>${LINKNAME[p.parent]||''}</small>`;
+ d.querySelector('input').onclick=e=>{e.stopPropagation();p.vis=e.target.checked;save();};
+ d.onclick=()=>select(p);box.appendChild(d);});}
+function fillTable(){const tb=$('tbl');tb.innerHTML='';[...PARTS].sort((a,b)=>b.z-a.z).forEach(p=>{const A=ALPHA[p.src];const tr=document.createElement('tr');
+ tr.innerHTML=`<td>${p.name}</td><td>${LINKNAME[p.parent]}</td><td class="n">${(A.w*p.sx).toFixed(1)} × ${(A.h*p.sy).toFixed(1)}</td><td class="n">${(((p.a+540)%360)-180).toFixed(1)}°</td>`;tb.appendChild(tr);});}
+const pairs=[['rX','nX','x',1],['rY','nY','y',1],['rA','nA','a',1]];
+function showSel(){const on=!!sel;$('selCtl').hidden=!on;$('selTitle').textContent=on?sel.name:'Выбери часть на рисунке или в списке';if(!on)return;
+ sParent.value=sel.parent;for(const [r,n,k] of pairs){$(r).value=sel[k];$(n).value=(+sel[k]).toFixed(1);}
+ const A=ALPHA[sel.src];$('rW').value=A.w*sel.sx;$('nW').value=(A.w*sel.sx).toFixed(1);$('rH').value=A.h*sel.sy;$('nH').value=(A.h*sel.sy).toFixed(1);$('sFlip').checked=sel.flip;}
+function changed(){save();showSel();fillTable();}
+function select(p){sel=p;listParts();showSel();}
+for(const [r,n,k] of pairs){const f=v=>{if(!sel)return;sel[k]=+v;changed();};$(r).oninput=e=>f(e.target.value);$(n).onchange=e=>f(e.target.value);}
+function setSize(w,h,which){if(!sel)return;const A=ALPHA[sel.src];const lock=$('sLock').checked;
+ if(which==='w'){const ns=w/A.w;if(lock)sel.sy*=ns/sel.sx;sel.sx=ns;}else{const ns=h/A.h;if(lock)sel.sx*=ns/sel.sy;sel.sy=ns;}changed();}
+$('rW').oninput=e=>setSize(+e.target.value,0,'w');$('nW').onchange=e=>setSize(+e.target.value,0,'w');
+$('rH').oninput=e=>setSize(0,+e.target.value,'h');$('nH').onchange=e=>setSize(0,+e.target.value,'h');
+$('sFlip').onchange=e=>{if(sel){sel.flip=e.target.checked;changed();}};
+sParent.onchange=e=>{if(!sel)return;const s=stateAt(phi);const w=partWorld(sel,s);sel.parent=e.target.value;const [o,a0]=linkFrame(s,sel.parent);const r=rot(sub(w.c,o),-a0);sel.x=r[0];sel.y=r[1];sel.a=(w.a-a0)/D2R;changed();listParts();};
+function restack(p,dir){const o=[...PARTS].sort((a,b)=>a.z-b.z);const i=o.indexOf(p),j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];o.forEach((q,k)=>q.z=k);save();listParts();}
+$('zUp').onclick=()=>sel&&restack(sel,1);$('zDn').onclick=()=>sel&&restack(sel,-1);
+$('sReset').onclick=()=>{if(!sel)return;const o=INIT.find(q=>q.id===sel.id);if(o){Object.assign(sel,JSON.parse(JSON.stringify(o)),{z:sel.z,vis:true});changed();listParts();}};
+$('bReset').onclick=()=>{PARTS=JSON.parse(JSON.stringify(INIT));sel=null;save();listParts();showSel();fillTable();};
+$('bSave').onclick=()=>{const data={version:1,note:'Подгонка рисунка к механизму. x, y — сдвиг центра шаблона в осях детали, мм (y вверх); a — поворот в градусах против часовой; sx, sy — мм на пиксель шаблона.',parts:PARTS};
+ const b=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='подгонка_рисунка.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('saveInfo').textContent='Файл подгонки скачан.';};
+$('bLoad').onclick=()=>$('fLoad').click();
+$('fLoad').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);const a=d.parts||d;if(!Array.isArray(a))throw 0;PARTS=a;sel=null;save();listParts();showSel();fillTable();$('saveInfo').textContent='Подгонка загружена из файла.';}catch(err){$('saveInfo').textContent='Не получилось прочитать файл.';}});};
+
+// canvas interaction
+let drag=null;
+function evPos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+function pickAt(X,Y){const s=stateAt(phi);const o=[...PARTS].filter(p=>p.vis).sort((a,b)=>b.z-a.z);return o.find(p=>hit(p,s,X,Y))||null;}
+cv.addEventListener('pointerdown',e=>{const [X,Y]=evPos(e);const p=pickAt(X,Y);if(p){select(p);drag={X,Y};cv.setPointerCapture(e.pointerId);}else{select(null);}});
+cv.addEventListener('pointermove',e=>{const [X,Y]=evPos(e);if(!drag){cv.style.cursor=pickAt(X,Y)?'grab':'default';return;}
+ const s=stateAt(phi);const [,a0]=linkFrame(s,sel.parent);const d=rot([(X-drag.X)/SC,-(Y-drag.Y)/SC],-a0);sel.x+=d[0];sel.y+=d[1];drag={X,Y};showSel();});
+cv.addEventListener('pointerup',()=>{if(drag){drag=null;changed();}});
+cv.addEventListener('wheel',e=>{if(!sel)return;const [X,Y]=evPos(e);if(!hit(sel,stateAt(phi),X,Y))return;e.preventDefault();
+ if(e.shiftKey){sel.a+=(e.deltaY>0?-1:1)*2;}else{const f=e.deltaY>0?1/1.02:1.02;sel.sx*=f;sel.sy*=f;}changed();},{passive:false});
+document.addEventListener('keydown',e=>{if(!sel||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const st=e.shiftKey?2:0.5;const s=stateAt(phi);const [,a0]=linkFrame(s,sel.parent);
+ const mv=(dx,dy)=>{const d=rot([dx,dy],-a0);sel.x+=d[0];sel.y+=d[1];};let k=true;
+ switch(e.key){case 'ArrowLeft':mv(-st,0);break;case 'ArrowRight':mv(st,0);break;case 'ArrowUp':mv(0,st);break;case 'ArrowDown':mv(0,-st);break;
+  case '[':sel.a+=1;break;case ']':sel.a-=1;break;case '+':case '=':sel.sx*=1.01;sel.sy*=1.01;break;case '-':sel.sx/=1.01;sel.sy/=1.01;break;case 'Escape':select(null);break;default:k=false;}
+ if(k){e.preventDefault();if(sel)changed();}});
+
+
+// ---------- mechanism sizes ----------
+const KEYS=['r','rB','r1','bA','lag'];
+function statsNow(){const c=CY.c,D=180/Math.PI,mx=f=>Math.max(...c.map(f)),mn=f=>Math.min(...c.map(f));
+ // phase lag of the head behind the body: from the first harmonics
+ let sx=0,cx=0,sh=0,chh=0;c.slice(0,360).forEach((s,i)=>{const a=i*Math.PI/180;sx+=s.M[0]*Math.sin(a);cx+=s.M[0]*Math.cos(a);sh+=-s.be*Math.sin(a);chh+=-s.be*Math.cos(a);});
+ const lag=((Math.atan2(cx,sx)-Math.atan2(chh,sh))*D+540)%360-180;
+ return {sway:(mx(s=>s.M[0])-mn(s=>s.M[0]))/2,bob:mx(s=>s.M[1])-mn(s=>s.M[1]),head:(mx(s=>s.be)-mn(s=>s.be))/2*D,lag,braid:(mx(s=>s.gb)-mn(s=>s.gb))/2*D};}
+function showCmp(){const s=CY?statsNow():null;const f=(v,n=1)=>v.toFixed(n);const rows=[['Таз вбок',s&&'±'+f(s.sway)+' мм','±7.9 мм'],['Подскок',s&&f(s.bob)+' мм','≈8 мм'],['Голова',s&&'±'+f(s.head)+'°','±10.5°'],['Запаздывание головы',s&&f(Math.abs(s.lag),0)+'°','≈50°']];
+ $('cmp').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]||'заклинивает'}</td><td class="n">${r[2]}</td></tr>`).join('');}
+function syncK(){for(const k of KEYS){$('k'+k).value=P[k];$('k'+k+'_o').textContent=P[k];}}
+function applyP(){const c=cycle(P);if(!c){showCmp();$('cmp').innerHTML='<tr><td colspan="3" style="color:var(--accent)">При этих размерах механизм заклинивает</td></tr>';return false;}CY=c;G=CY.G;extremes();showCmp();return true;}
+for(const k of KEYS){$('k'+k).oninput=e=>{const old=P[k];P[k]=+e.target.value;if(!applyP()){P[k]=old;}syncK();};}
+$('pAuthor').onclick=()=>{Object.assign(P,P_AUTHOR);applyP();syncK();};
+$('pOurs').onclick=()=>{Object.assign(P,P_OURS);applyP();syncK();};
+
+function start(){INIT=initialParts();Object.assign(P,P_AUTHOR);applyP();syncK();PARTS=loadSaved()||JSON.parse(JSON.stringify(INIT));
+ // a part added to the defaults later still shows up for an older saved fit
+ for(const p of INIT)if(!PARTS.find(q=>q.id===p.id))PARTS.push(JSON.parse(JSON.stringify(p)));
+ listParts();showSel();fillTable();
+ setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(t=>{last=t;loop(t);});}
+</script>
+</body>
+</html>

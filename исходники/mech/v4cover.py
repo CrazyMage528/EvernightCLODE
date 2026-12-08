@@ -1,0 +1,18 @@
+import sys,json,cv2;sys.path.insert(0,'/home/claude/mech')
+import numpy as np
+exec(open('/home/claude/mech/cover2.py').read().split("if __name__=='__main__':")[0])
+from cover import BOX
+from shapely.geometry import box as _sb
+BOXONLY=_sb(*BOX)
+def masks2(names,panel):
+    out=np.zeros((N,HPX,WPX),np.uint8)
+    for i in range(N):
+        g=unary_union([world_sil(n,i) for n in names]);m=rast(g)|rast(BOXG if panel else BOXONLY);out[i]=m
+    return out
+COL=['g_воротник'];FR=['g_рука_П']+COL;FL=['g_рука_Л']+FR;HD=['g_голова']+FL;LN=['линза']+HD;TO=['p_платье_wb']+LN;LG=['лист_нога_Л','лист_нога_П']+TO
+G4={'COLLAR':(COL,0),'FISTR':(FR,0),'FISTL':(FL,0),'HEAD':(HD,0),'LENS':(LN,0),'TORSO':(TO,0),'LEGS':(LG,0),
+    'BACKLEVER':(LG,1),'NAKL':(['накладка']+LG,1),'BRAIDS':(['лист_коса_Л','лист_коса_П','накладка']+LG,1),'ALL':(['лист_коса_Л','лист_коса_П','накладка']+LG,1)}
+F={}
+for k,(v,pn) in G4.items():
+    M=masks2(v,pn);F[k]=np.array([sdf(M[i]) for i in range(N)]);print(k,'done',flush=True)
+np.savez_compressed('/home/claude/mech/sdf4.npz',**F)

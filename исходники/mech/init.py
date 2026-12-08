@@ -1,0 +1,11 @@
+import sys;sys.path.insert(0,'/home/claude/mech');from full import *
+k1=np.load('k1b_20.npy')
+P=dict(P0);P.update(dict(zip(['Pbx','Pby','xP0','aX','fX','yP0','aY','fY','Abx','Aby','Cx','Cy'],k1)))
+x=np.load('legL_HS2.npy');P.update(lQx=x[0],lQy=x[1],lGx=x[2],lGy=x[3],lL=x[4])
+x=np.load('eccfix_armR_1.npy');P.update(rQx=x[0],rQy=x[1],re=x[2],rf=x[3],rL=x[4])
+x=np.load('arm_armL_HS.npy');P.update(aQx=x[0],aQy=x[1],aGx=x[2],aGy=x[3],aL=x[4])
+x=np.load('free_head_1_0.npy');P.update(hQx=x[0],hQy=x[1],a2=x[2],f2=x[3],c2=x[4],y2=x[5],hL=x[6])
+P.update(fLqx=-3.1,fLqy=-9.6,fLhx=-5.0,fLhy=-27.4,fLL=32.7,fRqx=10.1,fRqy=-11.5,fRhx=-1.0,fRhy=-28.6,fRL=43.3)
+x=np.load('braidL_armL.npy');P.update(bLqx=x[0],bLqy=x[1],bLgx=x[2],bLgy=x[3],bLL=x[4])
+P.update(bRqx=-2.9,bRqy=20.3,bRgx=27.1,bRgy=31.4,bRL=11.1)
+q0=np.array([P[k] for k in KEYS],float)
