@@ -1,0 +1,18 @@
+ПРОМПТ ДЛЯ МОДЕЛИ ИЗОБРАЖЕНИЙ (вставлять как есть, вместе с двумя картинками)
+Картинка 1 = 01_исходник_для_правки.png, картинка 2 = 02_эталон_та_же_рамка.png.
+Если модель принимает маску (например, правка изображений в API OpenAI), дать 03_маска_зона_правки.png: прозрачная часть = где менять.
+Размер ответа: 1024 x 1024, квадрат. Качество: высокое. Вариантов: 2–4, выбрать лучший.
+
+---
+
+Image 1 is a crop of a flat, cel-shaded chibi anime figure: the lower half of a pale face with pink hair, the area under the chin, a white collar with a small rhombus pattern, a red four-petal brooch on the left and a dark striped lapel on the right, a black shirt with white ovals below. Image 2 is the reference: the same character from the original model, in the same pose and the same framing.
+
+Edit only the area just under the chin in Image 1 so that it matches Image 2.
+
+Under the chin, show a short pink neck in soft shadow: dusty rose #D69699 right under the chin line, blending to a lighter pink #ECB1AC lower down. The visible neck is about as tall as in Image 2 and spans between the brooch and the lapel.
+
+The top edge of the collar is a crisp dark line (#311A22, about 8 px thick) shaped like a wide V: it runs from the top of the brooch down to a point under the centre of the chin and back up to the lapel. The collar lies over the neck, so the neck disappears behind this V edge. Below the V keep the two white collar triangles and the small rhombus with its short seam, as in Image 1.
+
+The chin stays one continuous dark outline (#3C0202) across the whole face.
+
+Keep unchanged: the face, eyes, mouth, hair and every hair strand, the brooch, the lapel, the shirt and its ovals, all other colours, line thickness, image size, framing and position of every element. Do not move, scale or rotate anything. Same flat cel-shaded style with clean dark outlines and flat colours, the soft shadow on the neck being the only gradient. Plain white background outside the figure. No text, no watermark.

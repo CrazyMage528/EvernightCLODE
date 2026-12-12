@@ -1,0 +1,1 @@
+{"crop_x0": 1300, "crop_y0": 1500, "crop_size": 1100, "out": 1024, "note": "canvas = x0 + px*size/out"}

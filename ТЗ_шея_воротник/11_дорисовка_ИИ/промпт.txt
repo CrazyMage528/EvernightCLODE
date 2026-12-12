@@ -1,0 +1,22 @@
+=== Вариант 1. Инструмент с маской (Photoshop «Генеративная заливка», Krita AI, Stable Diffusion inpaint, GPT-Image edit с маской) ===
+Картинка: 01_исходник.png, маска: 03_маска.png (белое = перерисовать). Референс (если инструмент принимает): 02_эталон_гиф_автора.png.
+
+Prompt (EN):
+Anime chibi girl, cel-shaded flat colors, clean dark red-brown outlines. Fill ONLY the masked area with her pale pink hair:
+continue the existing hair locks naturally so they hang down and end in pointed tips, same line thickness as the existing outlines,
+flat base color #F9E0E8, shadow color #FAC7D1, outline color #350405. Do NOT draw any hand, fist, sleeve, arm, collar or body,
+only hair. Keep the pure green #00FF00 background around the hair. No gradients, no texture, no glow, no white sticker rim.
+
+Negative: hand, fist, glove, sleeve, arm, cuff, white outline, sticker border, gradient, blur, text, watermark
+
+=== Вариант 2. Чат-модель без маски (ChatGPT, Gemini и т.п.) ===
+Загрузить 2 картинки: 1) 01b_исходник_зона_пурпурная.png  2) 02_эталон_гиф_автора.png
+
+Prompt (EN):
+Image 1 is one layer of an anime character: only the head and hair, on a pure green #00FF00 background.
+Replace the magenta (#FF00FF) area with her hair, nothing else. Continue the pale pink hair locks naturally into that area,
+so they hang down and end in pointed tips, in exactly the same flat cel-shaded style: base #F9E0E8, shadow #FAC7D1,
+dark red-brown outlines #350405 of the same thickness as the existing ones. Image 2 is the original artist's drawing of the same
+character in the same framing: copy how the hair locks look there, but ignore the hand, glove, sleeve and the white outline in it —
+do NOT draw any hand, sleeve or body. Where there is no hair, the background must stay pure #00FF00.
+Keep everything outside the magenta area unchanged. Output the same 1024x1024 image, same framing, no crop, no zoom.
