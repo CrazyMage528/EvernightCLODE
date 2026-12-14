@@ -1,0 +1,42 @@
+import sys, pickle, numpy as np
+from ortools.sat.python import cp_model
+D = pickle.load(open('/home/claude/drive/layout7_data.pkl', 'rb'))
+names, J, hits, over, VIS, ORDER, kinds = D['names'], D['J'], D['hits'], D['over'], D['VIS'], D['ORDER'], D['kinds']
+ZMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 24
+m = cp_model.CpModel()
+z = {k: m.NewIntVar(1, ZMAX, k) for k in names}
+z['rear'] = m.NewConstant(0)
+arts = [k for k in names if kinds[k] == 'art']
+for a, b in ORDER: m.Add(z[a] < z[b])
+for a, b in over: m.Add(z[a] != z[b])
+for a in arts: m.Add(z['panel'] < z[a])
+JB = {jj['name']: jj for jj in J}
+JB['axle'] = dict(name='axle', a='rear', b='gear')
+for (jn, c) in hits:
+    jj = JB[jn]; A, B, C = z[jj['a']], z[jj['b']], z[c]
+    b1, b2 = m.NewBoolVar(''), m.NewBoolVar('')
+    mn = m.NewIntVar(0, ZMAX, ''); mx = m.NewIntVar(0, ZMAX, ''); m.AddMinEquality(mn, [A, B]); m.AddMaxEquality(mx, [A, B])
+    m.Add(C <= mn).OnlyEnforceIf(b1); m.Add(C >= mx).OnlyEnforceIf(b2); m.AddBoolOr([b1, b2])
+# gear axle: plates that ever cover the axle point sit in front of the gear (checked via geometry below)
+for k in ('cam',): m.Add(z[k] != z['gear'])
+nvis = 0
+for k, S in VIS:
+    if not S: continue
+    bs = []
+    for c in S:
+        b = m.NewBoolVar(''); m.Add(z[c] > z[k]).OnlyEnforceIf(b); m.Add(z[c] <= z[k]).OnlyEnforceIf(b.Not()); bs.append(b)
+    m.AddBoolOr(bs); nvis += 1
+depth = m.NewIntVar(0, ZMAX, 'depth'); m.AddMaxEquality(depth, [z[k] for k in names])
+spans = []
+for jj in J:
+    s = m.NewIntVar(0, ZMAX, ''); m.AddAbsEquality(s, z[jj['a']] - z[jj['b']]); spans.append(s)
+m.Minimize(depth * 1000 + sum(spans))
+sv = cp_model.CpSolver(); sv.parameters.max_time_in_seconds = 240; sv.parameters.num_workers = 2
+r = sv.Solve(m)
+print('status', sv.StatusName(r), 'visibility clauses', nvis)
+if r in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    Z = {k: sv.Value(z[k]) for k in names}
+    print('levels used:', len(set(Z.values())), 'max level', max(Z.values()))
+    for lv in sorted(set(Z.values())): print('  %2d: %s' % (lv, ', '.join(k for k in names if Z[k] == lv)))
+    print('joint spans:', {jj['name']: abs(Z[jj['a']] - Z[jj['b']]) if jj['a'] in Z and jj['b'] in Z else None for jj in J})
+    pickle.dump(Z, open('/home/claude/drive/levels7.pkl', 'wb'))
